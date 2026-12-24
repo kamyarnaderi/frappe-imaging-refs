@@ -1,10 +1,16 @@
 # Check a report at submission
 
-Use a disposable Frappe development site with synthetic records only. This package is a Python dependency for an existing custom app. It has no installer for DocTypes or permissions.
+Use synthetic records on a disposable development site. To exercise the complete test setup, run the following command at the repository root with Docker and OpenSSL installed.
 
-## 1. Prepare the app
+```sh
+bash integration/run.sh
+```
 
-Install the package in the bench environment with `bench pip install /path/to/frappe-imaging-refs`. Create these DocTypes in your own app. Use the exact field names below. Make the fields required and leave “Allow on Submit” off.
+The script uses the Frappe bench in the ERPNext v16.64.1 image. It creates a new site, registers `imaging_refs` as an app and installs it. The [test script](../integration/site_test.py) creates the DocTypes below and checks the hook against real submissions. No existing site credentials are used. The site disappears when the script exits.
+
+## 1. Prepare the schema
+
+The app registers the event handler. It leaves DocType definitions and permissions to the host site. If reproducing the test manually, create these custom DocTypes in your own sandbox. Make the fields required and leave “Allow on Submit” off.
 
 | DocType | Settings | Fields |
 | --- | --- | --- |
@@ -14,14 +20,28 @@ Install the package in the bench environment with `bench pip install /path/to/fr
 
 Give a source curator permission to create and submit sources. Give the report author read access to sources and permission to create and submit reports. Keep the two roles separate. Store the report coordinates when the reference is chosen. Fetching them again from the linked record at submission would make the comparison meaningless.
 
-## 2. Register the event
+## 2. Connect the event
 
-Merge the following entry into your app's `hooks.py`. Preserve existing event handlers.
+Use just one of these approaches.
+
+- **Installed app.** The [container script](../integration/run.sh) puts the package on the bench Python path, registers it in the new bench’s app list and runs `bench --site synthetic.localhost install-app imaging_refs`. The app’s [hooks.py](../imaging_refs/hooks.py) already declares the handler.
+- **Dependency of your existing app.** Install with `bench pip install /path/to/frappe-imaging-refs`. Expose the event handler under your installed app’s namespace. Frappe resolves dotted hook paths through installed apps.
+
+For the dependency approach, add an adapter to `my_app/events.py`, replacing `my_app` with your own app name.
+
+```python
+from imaging_refs.frappe_hooks import before_submit
+
+def validate_evidence(doc, method=None):
+    before_submit(doc, method)
+```
+
+Merge the following into the existing app’s `hooks.py`, preserving any other handlers.
 
 ```python
 doc_events = {
     "Imaging Report": {
-        "before_submit": "imaging_refs.frappe_hooks.before_submit",
+        "before_submit": "my_app.events.validate_evidence",
     },
 }
 ```
@@ -38,4 +58,4 @@ Reload the development processes and clear your sandbox site's cache. See Frappe
 
 ## Limits
 
-The adapter loads each distinct source once per submission. It cannot cover direct database writes, subsequent cancellation, access through a separate viewer or simultaneous edits. Frappe may log or display errors outside this hook. Keep all testing synthetic. The automated hook tests use a test double and do not exercise the Frappe ORM, site permissions or database transactions.
+The adapter loads each distinct source once per submission. It cannot cover direct database writes, subsequent cancellation, access through a separate viewer or simultaneous edits. Frappe may log or display errors outside this hook. Keep all testing synthetic. The unit tests use a test double. The site workflow uses the Frappe ORM and a temporary database. It exercises a privileged submission and a separate Guest read check. It cannot certify your own role configuration.

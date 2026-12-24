@@ -24,6 +24,27 @@ BLOCK  A stale image link - Instance mismatch.
 BLOCK  Frame 13 of 12 - Frame exceeds the instance frame count.
 ```
 
+## Match references against DICOMweb metadata
+
+An imaging server can return a series in a different order each time. Use the SOP Instance UID as a lookup key. This example runs offline and needs no external libraries.
+
+```python
+from imaging_refs import check
+from imaging_refs.dicom_json import index_instances
+
+metadata = [{
+    "00080018": {"vr": "UI", "Value": ["2.25.103"]},
+    "0020000D": {"vr": "UI", "Value": ["2.25.101"]},
+    "0020000E": {"vr": "UI", "Value": ["2.25.102"]},
+    "00280008": {"vr": "IS", "Value": ["12"]},
+}]
+sources = index_instances(metadata)
+check(sources["2.25.103"], study_uid="2.25.101", series_uid="2.25.102",
+      instance_uid="2.25.103", frame=12)
+```
+
+The [metadata reader](imaging_refs/dicom_json.py) extracts the study, series, SOP instance and frame count. It accepts a positive integer or integer string for the count, as described in the [DICOM JSON model](https://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_F.2.3.html). Use complete metadata. A missing count means one frame, even when a server omitted the attribute from a partial response. Malformed attributes and duplicate instances raise `InvalidReference`. A missing dictionary key raises `KeyError`. No URLs are fetched. The returned identifiers may still be sensitive.
+
 ## Try a synthetic DICOM dataset
 
 Install the optional dependency in a virtual environment with `python -m pip install '.[dicom]'`. Run the tests again to include the pydicom test.
@@ -51,7 +72,9 @@ Change the instance in the call to `"2.25.104"` to trigger `InvalidReference`. T
 
 ## Connect a Frappe sandbox
 
-The [integration guide](docs/frappe.md) defines three custom DocTypes and shows how to register the hook in an existing app. The adapter checks read permission and source submission status. Tests exercise a simulated Frappe API. A live site integration test is still needed.
+Run `bash integration/run.sh` with Docker and OpenSSL for a disposable Frappe v16 site. The script starts MariaDB and Redis, installs the hook, creates three custom DocTypes and submits synthetic reports. It publishes no ports and removes its containers on exit. The [integration guide](docs/frappe.md) explains how to reproduce the checks.
+
+The [unit tests](tests) cover invalid references, permission errors, metadata parsing and a pydicom round trip. The [site workflow](https://github.com/kamyarnaderi/frappe-imaging-refs/actions/workflows/site.yml) exercises the real document lifecycle separately.
 
 A successful check only means the supplied fields agree. An incorrect source record, a coordinated change to both sides, or a later change to the source can escape detection. UID checks cover basic text format and length only.
 
