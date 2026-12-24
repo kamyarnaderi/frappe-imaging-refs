@@ -1,0 +1,14 @@
+*
+!/.gitignore
+!/LICENSE
+!/README.md
+!/pyproject.toml
+!/imaging_refs/
+!/imaging_refs/*.py
+!/tests/
+!/tests/test_*.py
+!/docs/
+!/docs/*.md
+!/.github/
+!/.github/workflows/
+!/.github/workflows/tests.yml

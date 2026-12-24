@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "frappe-imaging-refs"
+version = "0.1.0"
+description = "Check report-to-image links in synthetic Frappe workflows"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+authors = [{name = "Kamyar Naderi"}]
+
+[project.optional-dependencies]
+dicom = ["pydicom>=3,<4"]
+
+[tool.setuptools]
+packages = ["imaging_refs"]
