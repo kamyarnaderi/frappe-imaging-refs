@@ -2,6 +2,9 @@
 
 import frappe
 
+from imaging_refs.dicom_json import from_dicom_json
+from imaging_refs.frappe_hooks import before_submit
+
 
 def create_type(name, specs, child=False):
     fields = [
@@ -45,15 +48,15 @@ def exercise():
         child=True,
     )
     create_type("Imaging Report", [study, ("evidence", "Table", "Imaging Evidence")])
-    source = frappe.get_doc(
+    metadata = from_dicom_json(
         {
-            "doctype": "Imaging Source",
-            "study_uid": "2.25.101",
-            "series_uid": "2.25.102",
-            "instance_uid": "2.25.103",
-            "frame_count": 12,
+            "00080018": {"vr": "UI", "Value": ["2.25.103"]},
+            "0020000D": {"vr": "UI", "Value": ["2.25.101"]},
+            "0020000E": {"vr": "UI", "Value": ["2.25.102"]},
+            "00280008": {"vr": "IS", "Value": ["12"]},
         }
-    ).insert()
+    )
+    source = frappe.get_doc({"doctype": "Imaging Source", **vars(metadata)}).insert()
     source.submit()
     frappe.db.commit()
 
@@ -86,6 +89,17 @@ def exercise():
         else:
             raise AssertionError(f"Expected rejection for {reason}")
     valid = report()
+    frappe.set_user("Guest")
+    try:
+        before_submit(valid)
+    except frappe.ValidationError as exc:
+        if "Image source unavailable" not in str(exc):
+            raise
+    else:
+        raise AssertionError("Guest could read a restricted image source")
+    finally:
+        frappe.set_user("Administrator")
+    print("PASS: read permission enforced with a real Guest session.")
     valid.submit()
     valid.reload()
     if valid.docstatus != 1:
