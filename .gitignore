@@ -17,3 +17,9 @@
 !/integration/site_test.py
 !/imaging_refs/modules.txt
 !/.github/workflows/site.yml
+
+!/CONTRIBUTING.md
+!/examples/
+!/examples/check.py
+!/.github/ISSUE_TEMPLATE/
+!/.github/ISSUE_TEMPLATE/feedback.md

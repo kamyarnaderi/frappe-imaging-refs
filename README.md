@@ -8,6 +8,24 @@ This Python library compares the study, series and SOP instance identifiers save
 
 **Scope** — An educational prototype for synthetic data only. It has no clinical validation. It does not interpret images, authenticate sources, identify patients, de-identify records or implement a DICOM viewer.
 
+## Try multiple instances
+
+Index two synthetic DICOM JSON instances. Both have frame 1, but only the chosen instance matches the report.
+
+| Component | Tested environment |
+| --- | --- |
+| Runtime | Python 3.10+ · CI on 3.10 and 3.13 |
+| Integration | Frappe v16 in `frappe/erpnext:v16.64.1` |
+
+Run the [example](examples/check.py) from the repository root inside a fresh virtual environment. It uses only generated inputs.
+
+```sh
+python -m pip install '.[dicom]'
+python -m examples.check
+```
+
+[Contribution guide](CONTRIBUTING.md) · [Roadmap](#roadmap) · [Test runs](https://github.com/kamyarnaderi/frappe-imaging-refs/actions) · [Give feedback](https://github.com/kamyarnaderi/frappe-imaging-refs/issues/new?template=feedback.md)
+
 ## Run the offline example
 
 Clone the project and run these commands from its root with Python 3.10 or later. No Frappe site, network connection or image files are needed for the demo.
@@ -81,3 +99,10 @@ A successful check only means the supplied fields agree. An incorrect source rec
 ## Contribute
 
 A useful first contribution is a small synthetic example that breaks a check. Include the expected result and a regression test. Please keep real identifiers, screenshots, logs, exports, scans and company material out of issues and pull requests. All examples here are invented.
+
+## Roadmap
+
+- [ ] Add a three-instance study example with one deliberately duplicated UID.
+- [ ] Report all mismatched rows together, preserving their positions and omitting identifiers.
+
+These are proposed changes. Please discuss scope in an issue before starting a larger change.
