@@ -57,3 +57,6 @@ def check(
         raise InvalidReference("Instance mismatch.")
     if _positive(frame) > source.frame_count:
         raise InvalidReference("Frame exceeds the instance frame count.")
+
+
+__version__ = "0.2.0"

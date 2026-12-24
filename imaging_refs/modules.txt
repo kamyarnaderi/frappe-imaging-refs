@@ -1,0 +1,1 @@
+# DocTypes belong to the host app.

@@ -12,3 +12,8 @@
 !/.github/
 !/.github/workflows/
 !/.github/workflows/tests.yml
+!/integration/
+!/integration/run.sh
+!/integration/site_test.py
+!/imaging_refs/modules.txt
+!/.github/workflows/site.yml

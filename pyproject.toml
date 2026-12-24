@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "frappe-imaging-refs"
-version = "0.1.0"
+version = "0.2.0"
 description = "Check report-to-image links in synthetic Frappe workflows"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -16,3 +16,6 @@ dicom = ["pydicom>=3,<4"]
 
 [tool.setuptools]
 packages = ["imaging_refs"]
+
+[tool.setuptools.package-data]
+imaging_refs = ["modules.txt"]

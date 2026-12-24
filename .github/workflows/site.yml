@@ -1,0 +1,16 @@
+name: Frappe site
+on:
+  push:
+    paths: ['imaging_refs/**', 'integration/**', '.github/workflows/site.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash integration/run.sh
